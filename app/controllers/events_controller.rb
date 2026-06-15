@@ -4,6 +4,8 @@ class EventsController < ApplicationController
 
   def index
     @events = policy_scope(Event).page(params[:page]).per(10)
+    @registered_event_ids = current_user.registrations.confirmed.pluck(:event_id).to_set
+    @waitlisted_event_ids = current_user.wait_list_entries.pluck(:event_id).to_set
   end
 
   def show
@@ -33,6 +35,7 @@ class EventsController < ApplicationController
   def update
     authorize @event
     if @event.update(event_params)
+      EventChannel.broadcast_to(@event, { seats_left: @event.capacity - @event.registrations.confirmed.count, capacity: @event.capacity })
       redirect_to @event, notice: "Event was successfully updated."
     else
       render :edit, status: :unprocessable_entity
@@ -58,13 +61,18 @@ class EventsController < ApplicationController
   redirect_to @event, notice: "Event has been cancelled."
   end
 
- def my_events
-  unless current_user.roles.exists?(name: "attendee") || current_user.roles.exists?(name: "admin")
-    redirect_to events_path, alert: "Not authorized."
-    return
+  def registered_events
+    @events = current_user.registered_events.page(params[:page]).per(10)
   end
-  @events = current_user.registered_events.page(params[:page]).per(10)
-end
+
+  def waitlisted_events
+    @events = current_user.waitlisted_events.page(params[:page]).per(10)
+  end
+
+  def created_events
+    authorize Event, :created_events?
+    @events = current_user.events.page(params[:page]).per(10)
+  end
 
   private
     def set_event

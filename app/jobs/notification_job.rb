@@ -8,7 +8,7 @@ class NotificationJob < ApplicationJob
       body: body,
       notification_type: notification_type
     )
-    NotificationMailer.notify(user, title, body).deliver_now
+    NotificationMailer.notify(user, title, body).deliver_later
     NotificationChannel.broadcast_to(user, { count: user.notifications.count })
   end
 end

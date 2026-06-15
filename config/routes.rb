@@ -13,7 +13,9 @@ Rails.application.routes.draw do
   get "/dashboard", to: "dashboard#index", as: :dashboard
   resources :events do
     collection do
-    get :my_events
+      get :registered_events
+      get :waitlisted_events
+      get :created_events
     end
     member do
       patch :cancel

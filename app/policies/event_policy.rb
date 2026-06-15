@@ -55,6 +55,10 @@ def cancel?
   end
 end
 
+def created_events?
+  user.roles.exists?(name: "admin") || user.roles.exists?(name: "organizer")
+end
+
 class Scope < ApplicationPolicy::Scope
   def resolve
     if user.roles.exists?(name: "admin") || user.roles.exists?(name: "attendee")

@@ -30,6 +30,11 @@ class UsersController < ApplicationController
     @user.skip_default_role = true
     authorize @user, :create?
     selected_roles = params[:user][:roles] || []
+    if selected_roles.empty?
+      @user.errors.add(:base, "Please select at least one role.")
+      render :new, status: :unprocessable_entity
+      return
+    end
     if selected_roles.include?("admin") && selected_roles.size > 1
       @user.errors.add(:base, "Admin role cannot be combined with other roles. Please unselect others.")
       render :new, status: :unprocessable_entity

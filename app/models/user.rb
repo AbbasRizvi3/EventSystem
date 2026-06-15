@@ -5,7 +5,9 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable, :confirmable
   attr_accessor :skip_default_role
   after_commit :assign_default_role, on: :create
-  validates :name, presence: true
+  validates :name, presence: true,
+                   length: { minimum: 2, maximum: 50, too_short: "must be at least 2 characters", too_long: "must be at most 50 characters" },
+                   format: { with: /\A[a-zA-Z\s\-']+\z/, message: "can only contain letters, spaces, hyphens, and apostrophes" }
   has_many :events, dependent: :destroy
   has_many :registrations, dependent: :destroy
   has_many :registered_events, through: :registrations, source: :event

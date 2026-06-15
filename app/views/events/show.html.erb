@@ -38,32 +38,36 @@
           </div>
         </div>
 
+        <% waitlist_entry = WaitListEntry.find_by(user: current_user, event: @event) %>
+        <% is_registered = current_user.registrations.exists?(event: @event, status: "confirmed") %>
+        <% is_waitlisted = waitlist_entry.present? %>
+
+        <% if is_waitlisted %>
+          <p class="text-muted small mb-2"><i class="bi bi-hourglass-split me-1"></i>You are on the waitlist at position <strong id="waitlist-position"><%= waitlist_entry.position %></strong>.</p>
+        <% end %>
+
         <div class="d-flex flex-wrap gap-2" id="event-actions">
-          <% if current_user.registrations.exists?(event: @event, status: "confirmed") %>
+          <% if is_registered %>
             <% registration = current_user.registrations.find_by(event: @event) %>
-            <%= button_to event_registration_path(@event, registration), method: :delete, class: "btn btn-outline-danger", data: { confirm: "Cancel your registration?" } do %>
+            <%= button_to event_registration_path(@event, registration), method: :delete, class: "btn btn-outline-danger", form: { class: "d-inline-block" }, data: { confirm: "Cancel your registration?" } do %>
               <i class="bi bi-x-circle me-1"></i> Cancel Registration
             <% end %>
-          <% elsif policy(Registration.new).create? %>
-            <%= button_to event_registrations_path(@event), method: :post, class: "btn btn-success" do %>
+          <% elsif !is_waitlisted && policy(Registration.new).create? %>
+            <%= button_to event_registrations_path(@event), method: :post, class: "btn btn-success", form: { class: "d-inline-block" } do %>
               <i class="bi bi-check-circle me-1"></i> Register
             <% end %>
           <% end %>
 
-          <% unless current_user.registrations.exists?(event: @event, status: "confirmed") %>
-            <% if @event.registrations.confirmed.count >= @event.capacity && !WaitListEntry.exists?(user: current_user, event: @event) && !@event.cancelled? %>
-              <% if policy(WaitListEntry.new).create? %>
-                <%= button_to event_waitlist_entries_path(@event), method: :post, class: "btn btn-warning" do %>
-                  <i class="bi bi-hourglass-split me-1"></i> Join Waitlist
-                <% end %>
+          <% if !is_registered && !is_waitlisted && @event.registrations.confirmed.count >= @event.capacity && !@event.cancelled? %>
+            <% if policy(WaitListEntry.new).create? %>
+              <%= button_to event_waitlist_entries_path(@event), method: :post, class: "btn btn-warning", form: { class: "d-inline-block" } do %>
+                <i class="bi bi-hourglass-split me-1"></i> Join Waitlist
               <% end %>
             <% end %>
           <% end %>
 
-          <% if WaitListEntry.exists?(user: current_user, event: @event) %>
-            <% waitlist_entry = WaitListEntry.find_by(user: current_user, event: @event) %>
-            <span id="waitlist-position" class="badge bg-warning text-dark align-self-center fs-6">Waitlist position: <%= waitlist_entry.position %></span>
-            <%= button_to event_waitlist_entry_path(@event, waitlist_entry), method: :delete, class: "btn btn-outline-warning" do %>
+          <% if is_waitlisted %>
+            <%= button_to event_waitlist_entry_path(@event, waitlist_entry), method: :delete, class: "btn btn-outline-warning", form: { class: "d-inline-block" } do %>
               <i class="bi bi-x me-1"></i> Leave Waitlist
             <% end %>
           <% end %>
@@ -75,13 +79,13 @@
           <% end %>
 
           <% if policy(@event).cancel? && @event.active? %>
-            <%= button_to cancel_event_path(@event), method: :patch, class: "btn btn-outline-danger", data: { confirm: "Cancel this event?" } do %>
+            <%= button_to cancel_event_path(@event), method: :patch, class: "btn btn-outline-danger", form: { class: "d-inline-block" }, data: { confirm: "Cancel this event?" } do %>
               <i class="bi bi-slash-circle me-1"></i> Cancel Event
             <% end %>
           <% end %>
 
           <% if policy(@event).destroy? %>
-            <%= button_to event_path(@event), method: :delete, class: "btn btn-danger", data: { confirm: "Delete this event?" } do %>
+            <%= button_to event_path(@event), method: :delete, class: "btn btn-danger", form: { class: "d-inline-block" }, data: { confirm: "Delete this event?" } do %>
               <i class="bi bi-trash me-1"></i> Delete
             <% end %>
           <% end %>

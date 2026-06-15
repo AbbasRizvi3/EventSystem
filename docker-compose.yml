@@ -35,8 +35,8 @@ services:
       DATABASE_URL: postgres://postgres:password@db:5432/event_system_production
       REDIS_URL: redis://redis:6379/0
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-      GMAIL_USERNAME: ${GMAIL_USERNAME}
-      GMAIL_PASSWORD: ${GMAIL_PASSWORD}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      MAILER_FROM: ${MAILER_FROM}
 
   sidekiq:
     build: .
@@ -50,8 +50,8 @@ services:
       DATABASE_URL: postgres://postgres:password@db:5432/event_system_production
       REDIS_URL: redis://redis:6379/0
       RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
-      GMAIL_USERNAME: ${GMAIL_USERNAME}
-      GMAIL_PASSWORD: ${GMAIL_PASSWORD}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      MAILER_FROM: ${MAILER_FROM}
 
 volumes:
   postgres_data:

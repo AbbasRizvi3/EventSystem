@@ -12,13 +12,13 @@
             <% if @minimum_password_length %>
               <small class="text-muted ms-1">(<%= @minimum_password_length %> characters minimum)</small>
             <% end %>
-            <%= f.password_field :password, class: "form-control #{'is-invalid' if resource.errors[:password].any?}", required: true, minlength: @minimum_password_length, autofocus: true, autocomplete: "new-password" %>
+            <%= f.password_field :password, class: "form-control #{'is-invalid' if resource.errors[:password].any?}", required: true, minlength: @minimum_password_length, maxlength: 128, autofocus: true, autocomplete: "new-password" %>
             <div class="invalid-feedback"><%= resource.errors[:password].first %></div>
           </div>
 
           <div class="mb-4">
             <%= f.label :password_confirmation, "Confirm new password", class: "form-label fw-semibold" %>
-            <%= f.password_field :password_confirmation, class: "form-control #{'is-invalid' if resource.errors[:password_confirmation].any?}", required: true, autocomplete: "new-password" %>
+            <%= f.password_field :password_confirmation, class: "form-control #{'is-invalid' if resource.errors[:password_confirmation].any?}", required: true, maxlength: 128, autocomplete: "new-password" %>
             <div class="invalid-feedback"><%= resource.errors[:password_confirmation].first %></div>
           </div>
 

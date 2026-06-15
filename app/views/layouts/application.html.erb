@@ -31,7 +31,7 @@
               <li class="nav-item">
                 <%= link_to "Events", events_path, class: "nav-link" %>
               </li>
-              <% if current_user.roles.exists?(name: "attendee") %>
+              <% if current_user.roles.exists?(name: "attendee") || current_user.roles.exists?(name: "admin") %>
                 <li class="nav-item">
                   <%= link_to "Registered Events", registered_events_events_path, class: "nav-link" %>
                 </li>

@@ -10,7 +10,8 @@ class User < ApplicationRecord
                    format: { with: /\A[a-zA-Z\s\-']+\z/, message: "can only contain letters, spaces, hyphens, and apostrophes" }
   has_many :events, dependent: :destroy
   has_many :registrations, dependent: :destroy
-  has_many :registered_events, through: :registrations, source: :event
+  has_many :confirmed_registrations, -> { where(status: "confirmed") }, class_name: "Registration"
+  has_many :registered_events, through: :confirmed_registrations, source: :event
   has_many :notifications, dependent: :destroy
   has_many :wait_list_entries, dependent: :destroy
   has_many :waitlisted_events, through: :wait_list_entries, source: :event

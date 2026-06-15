@@ -10,6 +10,7 @@ class WaitlistPromotionJob < ApplicationJob
     registration.update!(status: "confirmed")
     NotificationJob.perform_later(first_waitlist_entry.user.id, "You're Registered!", "You have been promoted from the waitlist and are now registered for #{event.title}.", "promotion")
     first_waitlist_entry.destroy
+    EventChannel.broadcast_to(event, { seats_left: event.capacity - event.registrations.confirmed.count, capacity: event.capacity })
     event.wait_list_entries.order(:position).each_with_index do |entry, index|
       entry.update!(position: index + 1)
       NotificationJob.perform_later(entry.user.id, "Waitlist Position Updated", "Your waitlist position for #{event.title} is now #{index + 1}.", "waitlist")
